@@ -213,6 +213,8 @@ func WaitForMachineSet(machineClient *machinev1beta1.MachineV1beta1Client, name 
 	return wait.PollUntilContextTimeout(context.TODO(), time.Second, MaxWaitTimeout, true, func(ctx context.Context) (done bool, err error) {
 		ms, err := machineClient.MachineSets(MachineNamespace).Get(context.TODO(), name, metav1.GetOptions{})
 		if err != nil {
+			log.Errorf("MachineSet %s error: %v", name, ms.Status.ErrorReason)
+			log.Errorf("MachineSet %s error message: %v", name, ms.Status.ErrorMessage)
 			return false, err
 		}
 		if ms.Status.Replicas == ms.Status.ReadyReplicas && ms.Status.ReadyReplicas == newReplicaCount {
